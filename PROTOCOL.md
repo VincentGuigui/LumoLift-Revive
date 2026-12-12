@@ -346,6 +346,19 @@ Additional read-only observations:
 - The app's daily and `STEPSH` gauges consume `STEPS`/`STEPSH` JSON events;
   the adjustable goal is local because the APK has no device-goal endpoint.
 
+## macOS app test (2026-12-12)
+
+The Python app was run on macOS against a physical Lumo Lift. The results are
+the owner's observations; raw payloads, the delay values used, the number and
+length of vibrations, and the firmware revision were not recorded.
+
+- Connection: the app connected to the sensor.
+- `CHTOG`: coaching was disabled and enabled again.
+- `BUZZ`: the sensor vibrated.
+- `ALERTLEN`: the feedback delay was changed. The app accepts a change only when
+  the `AL_LEN_GET` read-back matches. Persistence across reconnect and the effect
+  on alert timing were not tested.
+
 ## Hardware write allowlist
 
 Only these operations are currently allowlisted:
@@ -355,9 +368,9 @@ Only these operations are currently allowlisted:
 | Communication property `6` | May temporarily change `0x00` to `0x06`; must restore the original value and verify it on a fresh connection. Keep upload bit `0x01` disabled. |
 | `CHTOG:0` / `CHTOG:1` | Record the original value, query after each write, restore it in a safety path, and verify persistence after reconnect. |
 | Bulk client acknowledgement | Result must reflect the validated response CRC and reuse the sensor's control identifier. |
-| `ALERTLEN:<seconds>` | User-initiated only; value must be one of `3, 5, 10, 15, 30, 45, 60, 120` and must be reconciled with `AL_LEN_GET`. APK-supported; live write verification pending. |
+| `ALERTLEN:<seconds>` | User-initiated only; value must be one of `3, 5, 10, 15, 30, 45, 60, 120` and must be reconciled with `AL_LEN_GET`. Write verified on hardware (2026-12-12); persistence and alert timing not tested. |
 | `BSE_START` / `BSE_END` | User-initiated only and confirmation required; reconcile with `BSE_GET`. APK-supported; live start/stop verification pending. |
-| `BUZZ` | User-initiated test only. APK-supported; physical confirmation pending. |
+| `BUZZ` | User-initiated test only. Vibration verified on hardware (2026-12-12). |
 | `USER_HEIGHT_CM`, `USER_WEIGHT_KG`, `USER_GENDER`, `USER_AGE` | Explicit Profile-tab confirmation only; values are range-validated and sent directly to the sensor. No confirmed read-back exists. |
 | `OWN` | Explicit User-profile-tab confirmation only; sends the owner with an empty second argument and verifies with `OWNER_GET`. |
 

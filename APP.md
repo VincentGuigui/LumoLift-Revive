@@ -70,12 +70,12 @@ PYTHONPATH=python .venv/bin/python -m unittest discover -s tests -v
 
 | Area | Capability | Evidence/status |
 | --- | --- | --- |
-| Connection | Discover `Lumo*`, connect, initialize plugin/active communication, perform one refresh/`GET_LIVE` request, restore original flags on disconnect | Hardware-verified transport; app-level smoke test pending device advertising |
+| Connection | Discover `Lumo*`, connect, initialize plugin/active communication, perform one refresh/`GET_LIVE` request, restore original flags on disconnect | Hardware-verified transport; app connection confirmed on macOS |
 | Device | Manufacturer, firmware revision/capabilities, native voltage/charge/temperature | Hardware-verified |
-| Coaching | Read, enable, disable, and verify by read-back | Hardware-verified, including reconnect persistence |
-| Feedback delay | Read current delay; set one of 3, 5, 10, 15, 30, 45, 60, or 120 seconds with read-back | Read verified; write recovered from APK, pending live app verification |
+| Coaching | Read, enable, disable, and verify by read-back | Hardware-verified, including reconnect persistence; off and on confirmed from the app on macOS |
+| Feedback delay | Read current delay; set one of 3, 5, 10, 15, 30, 45, 60, or 120 seconds with read-back | Write confirmed from the app on macOS; persistence and alert timing not tested |
 | Feedback session | Read total/remaining/good-posture time; start or stop with confirmation | Read verified; start/stop recovered from APK, not yet live-tested |
-| Vibration | Request the APK's `BUZZ` test | Recovered from APK, not yet physically confirmed |
+| Vibration | Request the APK's `BUZZ` test | Physically confirmed from the app on macOS |
 | Monitoring | Poll `GET_LIVE`, display JSON events, activity, angle, steps, and posture | Off by default; Stop cancels polling and disables the sensor active-stream flag |
 | Step gauges | Progress bars for daily `STEPS` and `STEPSH` (hour-boundary baseline) | Locally persisted across same-day reconnects/app restarts |
 | Steps goal | Validate and Apply a local goal (minimum 100, default 10,000) used by both gauges | Local-only; no device BLE goal command exists in the APK |
