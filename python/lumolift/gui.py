@@ -65,6 +65,9 @@ class LumoLiftApp:
         self._build()
         self.root.after(100, self._poll_messages)
         self.root.protocol("WM_DELETE_WINDOW", self._close)
+        if self.root.tk.call("tk", "windowingsystem") == "aqua":
+            # Cmd+Q and the app menu bypass WM_DELETE_WINDOW on macOS.
+            self.root.createcommand("tk::mac::Quit", self._close)
 
     def _build(self) -> None:
         self.notebook = ttk.Notebook(self.root)
