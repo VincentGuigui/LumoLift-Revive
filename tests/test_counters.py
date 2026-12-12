@@ -1,8 +1,9 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from lumolift.counters import CounterStore
+from lumolift.counters import CounterStore, default_counter_path
 
 
 class CounterStoreTests(unittest.TestCase):
@@ -25,3 +26,21 @@ class CounterStoreTests(unittest.TestCase):
             store = CounterStore(Path(directory) / "counters.json")
             store.update_steps(50, "2026-09-14")
             self.assertEqual(store.update_steps(3, "2026-09-15").steps_displayed, 3)
+
+
+class DefaultCounterPathTests(unittest.TestCase):
+    def test_macos_uses_application_support(self):
+        with mock.patch("sys.platform", "darwin"):
+            self.assertEqual(
+                default_counter_path(),
+                Path.home() / "Library/Application Support/LumoLift/counters.json",
+            )
+
+    def test_windows_uses_local_app_data(self):
+        with mock.patch("sys.platform", "win32"), mock.patch.dict(
+            "os.environ", {"LOCALAPPDATA": "app-data"}
+        ):
+            self.assertEqual(
+                default_counter_path(),
+                Path("app-data") / "LumoLiftRevive" / "counters.json",
+            )
