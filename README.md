@@ -62,6 +62,29 @@ guide says this starts linking, shown by a purple flash and a vibration.
 While charging the light is orange, and green when charging is complete. A full
 charge takes about 3 hours.
 
+## Posture and monitoring settings
+
+Keep the app's default display thresholds, **forward below 85** and **back above
+95**, which match the original app. They only change the Posture label on screen,
+not when the sensor vibrates.
+
+To check that they suit you:
+
+1. Clip the sensor on the way you normally wear it.
+2. Sit or stand in your good posture and press the sensor button twice quickly to
+   align it.
+3. Select **Start monitoring** and watch the angle. In good posture it is
+   expected to be between 85 and 95 (not yet verified on hardware).
+4. Lean forward and back to see the label change.
+5. Select **Stop** when done.
+
+If the angle is still far outside that range after aligning, do not widen the
+thresholds to compensate.
+
+Vibrations are controlled by **Coaching vibrations** and **Feedback delay**. A
+15-second delay is a reasonable starting point; choose a longer one if the sensor
+vibrates too often.
+
 ## Current context
 
 - The hardware and supplied APK are now identified as **Lumo Lift**. The APK is
