@@ -348,9 +348,10 @@ Additional read-only observations:
 
 ## macOS app test (2026-12-12)
 
-The Python app was run on macOS against a physical Lumo Lift. The results are
-the owner's observations; raw payloads, the delay values used, the number and
-length of vibrations, and the firmware revision were not recorded.
+The Python app was run on macOS against a physical Lumo Lift reporting firmware
+`0.1`, revision `102424`. The results are the owner's observations and one app
+screenshot; raw payloads, the delay values used, and the number and length of
+vibrations were not recorded.
 
 - Connection: the app connected to the sensor.
 - `CHTOG`: coaching was disabled and enabled again.
@@ -358,6 +359,8 @@ length of vibrations, and the firmware revision were not recorded.
 - `ALERTLEN`: the feedback delay was changed. The app accepts a change only when
   the `AL_LEN_GET` read-back matches. Persistence across reconnect and the effect
   on alert timing were not tested.
+- Events: the log showed a `STARTUP` event every 5 seconds, the same period as
+  the app's monitoring poll. The cause has not been investigated.
 
 ## Hardware write allowlist
 
