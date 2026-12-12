@@ -20,6 +20,52 @@ python -m lumolift
 Python 3.10 or newer and a Bluetooth LE adapter are required. The app is
 offline-first and does not use the discontinued Lumo account or cloud service.
 
+## macOS
+
+Requirements: Python 3.10 or newer with tkinter, and Bluetooth turned on.
+
+### Setup
+
+Put the Lumo Lift into pairing mode, then run from the repository root:
+
+```bash
+python/run.sh
+```
+
+The script creates `.venv` and installs the package if either is missing, then
+starts the app.
+
+Check that your Python has tkinter with `python3 -c "import tkinter"`. If it
+fails, use one of these:
+
+- Homebrew Python: `brew install python-tk@3.13`, matching your Python version.
+- Or install Python from [python.org](https://www.python.org/downloads/), which
+  includes tkinter. Remove `.venv` afterwards so it is created again.
+
+### Bluetooth permission
+
+macOS grants Bluetooth access to the terminal app that starts Python. Allow the
+prompt on first use. If the scan finds nothing or the app closes when scanning,
+open **System Settings → Privacy & Security → Bluetooth**, enable your terminal
+app, and restart it.
+
+### Do not pair in Bluetooth settings
+
+Do not pair the sensor in macOS Bluetooth settings. The app scans for it and
+connects directly. A sensor that is already connected elsewhere may not
+advertise, so the scan will not find it.
+
+### Local data
+
+Step counters are stored in
+`~/Library/Application Support/LumoLift/counters.json`.
+
+### Tests
+
+```bash
+PYTHONPATH=python .venv/bin/python -m unittest discover -s tests -v
+```
+
 ## Application features
 
 | Area | Capability | Evidence/status |
