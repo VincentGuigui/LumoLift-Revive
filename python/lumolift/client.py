@@ -19,7 +19,6 @@ from .protocol import (
     ProtocolError,
     decode_battery_property_v2,
     decode_json_payload,
-    decode_packet,
     decode_version_property,
     encode_json_command,
     encode_packet,
@@ -201,8 +200,11 @@ class LumoLiftClient:
     @staticmethod
     def _packet_filter(packet_type: int, predicate=None):
         def matches(packet: bytes) -> bool:
-            actual_type, payload = decode_packet(packet)
-            return actual_type == packet_type and (predicate is None or predicate(payload))
+            # The sensor can bundle queued events with the reply in one transfer.
+            return any(
+                actual_type == packet_type and (predicate is None or predicate(payload))
+                for actual_type, payload, _ in PacketStreamDecoder().feed(packet)
+            )
 
         return matches
 
@@ -213,30 +215,43 @@ class LumoLiftClient:
             lambda payload: decode_json_payload(payload).get("type") == expected_type,
         )
 
+    def _take_response(self, packet: bytes, response_filter) -> bytes:
+        """Return the reply's payload and pass any bundled events on."""
+
+        response = None
+        for packet_type, payload, raw in PacketStreamDecoder().feed(packet):
+            if response is None and response_filter(raw):
+                response = payload
+            else:
+                self._dispatch_frame(packet_type, payload, raw)
+        if response is None:
+            raise ProtocolError("Response does not contain the expected packet")
+        return response
+
     async def _query_property(self, property_id: int) -> bytes:
+        response_filter = self._packet_filter(
+            1, lambda payload: bool(payload) and payload[0] == property_id
+        )
         async with self._operation_lock:
             transport = self._require_transport()
             exchange = await transport.execute(
                 encode_packet(1, bytes((property_id,))),
-                response_filter=self._packet_filter(
-                    1, lambda payload: bool(payload) and payload[0] == property_id
-                ),
+                response_filter=response_filter,
             )
-        packet_type, payload = decode_packet(exchange.response_packet)
-        if packet_type != 1:
-            raise ProtocolError(f"Unexpected property packet type {packet_type}")
-        return payload
+        return self._take_response(exchange.response_packet, response_filter)
 
     async def _query_json(self, command: str, timeout: float = 10.0) -> dict:
+        response_filter = self._json_filter(command)
         async with self._active_session():
             async with self._operation_lock:
                 exchange = await self._require_transport().execute(
                     encode_json_command(command),
                     timeout=timeout,
-                    response_filter=self._json_filter(command),
+                    response_filter=response_filter,
                 )
-        _, payload = decode_packet(exchange.response_packet)
-        return decode_json_payload(payload)
+        return decode_json_payload(
+            self._take_response(exchange.response_packet, response_filter)
+        )
 
     async def _set_json(self, command: str, *arguments: str) -> None:
         async with self._active_session():
@@ -452,25 +467,36 @@ class LumoLiftClient:
     def _handle_packet(self, packet: bytes) -> None:
         try:
             for packet_type, payload, raw in self._packet_stream.feed(packet):
-                if packet_type == 0x8000:
-                    message = decode_json_payload(payload)
-                    kind = str(message.get("type", "json"))
-                    self._emit_event(LumoEvent(packet_type, kind, message, raw.hex()))
-                    if kind == "STARTUP":
-                        self._schedule_startup_reply()
-                else:
-                    self._emit_event(
-                        LumoEvent(
-                            packet_type,
-                            f"packet_{packet_type}",
-                            {"payload_hex": payload.hex()},
-                            raw.hex(),
-                        )
-                    )
+                self._dispatch_frame(packet_type, payload, raw)
         except Exception as error:
             self._emit_event(
                 LumoEvent(-1, "decode_error", {"error": str(error)}, packet.hex())
             )
+
+    def _dispatch_frame(self, packet_type: int, payload: bytes, raw: bytes) -> None:
+        """Turn one decoded frame into an event."""
+
+        if packet_type != 0x8000:
+            self._emit_event(
+                LumoEvent(
+                    packet_type,
+                    f"packet_{packet_type}",
+                    {"payload_hex": payload.hex()},
+                    raw.hex(),
+                )
+            )
+            return
+        try:
+            message = decode_json_payload(payload)
+        except ProtocolError as error:
+            self._emit_event(
+                LumoEvent(-1, "decode_error", {"error": str(error)}, raw.hex())
+            )
+            return
+        kind = str(message.get("type", "json"))
+        self._emit_event(LumoEvent(packet_type, kind, message, raw.hex()))
+        if kind == "STARTUP":
+            self._schedule_startup_reply()
 
     def _schedule_startup_reply(self) -> None:
         """Answer STARTUP as the original app does, one reply at a time."""

@@ -1,5 +1,6 @@
 import asyncio
 import unittest
+from types import SimpleNamespace
 
 from lumolift.client import LumoLiftClient
 from lumolift.protocol import encode_json_command, encode_packet
@@ -81,6 +82,26 @@ class StartupReplyTests(unittest.IsolatedAsyncioTestCase):
         release.set()
         await task
         self.assertEqual(client._transport.sent, [ACTIVE, REPLY, IDLE])
+
+
+class BundledResponseTests(unittest.IsolatedAsyncioTestCase):
+    async def test_query_reply_bundled_with_events_is_read(self):
+        reply = encode_packet(0x8000, b'{"type":"CHTOG","val":"1"}\x00')
+        client = connected_client()
+        events = []
+        client.add_event_handler(events.append)
+
+        async def execute(packet, timeout=10.0, response_filter=None):
+            response = STARTUP * 4 + reply
+            self.assertTrue(response_filter(response))
+            self.assertFalse(response_filter(STARTUP * 4))
+            return SimpleNamespace(response_packet=response)
+
+        client._transport.execute = execute
+        self.assertTrue(await client.get_coaching_enabled())
+        await client._startup_reply_task
+        self.assertEqual([event.kind for event in events].count("STARTUP"), 4)
+        self.assertEqual(client._transport.sent.count(REPLY), 1)
 
 
 if __name__ == "__main__":
