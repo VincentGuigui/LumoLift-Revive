@@ -5,7 +5,7 @@
 On the current Windows/Codex host, put the Lumo Lift into pairing mode and run:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\run_lumolift.ps1
+powershell -ExecutionPolicy Bypass -File .\python\run.ps1
 ```
 
 For a portable Python installation:
@@ -20,16 +20,82 @@ python -m lumolift
 Python 3.10 or newer and a Bluetooth LE adapter are required. The app is
 offline-first and does not use the discontinued Lumo account or cloud service.
 
+## macOS
+
+Requirements: Python 3.10 or newer with tkinter, and Bluetooth turned on.
+
+### Setup
+
+Put the Lumo Lift into pairing mode, then run from the repository root:
+
+```bash
+python/run.sh
+```
+
+The script creates `.venv` and installs the package if either is missing, then
+starts the app.
+
+Check that your Python has tkinter with `python3 -c "import tkinter"`. If it
+fails, use one of these:
+
+- Homebrew Python: `brew install python-tk@3.13`, matching your Python version.
+- Or install Python from [python.org](https://www.python.org/downloads/), which
+  includes tkinter. Remove `.venv` afterwards so it is created again.
+
+### Build a standalone app
+
+After running `python/run.sh` once, build `Lumo Lift.app`:
+
+```bash
+packaging/macos/build_app.sh
+```
+
+The result is `dist/Lumo Lift.app`. Drag it to Applications to open it without a
+terminal. Allow Bluetooth when macOS asks; the permission belongs to Lumo Lift,
+not to your terminal. If it was denied, enable it under **System Settings →
+Privacy & Security → Bluetooth**.
+
+To use your own icon, save a square image as
+`packaging/macos/original-icon.png` before building. Git ignores it.
+
+The app is built for the processor of the Mac that builds it. It is not signed
+with an Apple developer certificate or notarized, so other Macs may block it.
+Build it again after changing the code.
+
+### Bluetooth permission
+
+macOS grants Bluetooth access to the terminal app that starts Python. Allow the
+prompt on first use. If the scan finds nothing or the app closes when scanning,
+open **System Settings → Privacy & Security → Bluetooth**, enable your terminal
+app, and restart it.
+
+### Do not pair in Bluetooth settings
+
+Do not pair the sensor in macOS Bluetooth settings. The app scans for it and
+connects directly. A sensor that is already connected elsewhere may not
+advertise, so the scan will not find it.
+
+### Local data
+
+Step counters are stored in
+`~/Library/Application Support/LumoLift/counters.json`.
+
+### Tests
+
+```bash
+PYTHONPATH=python .venv/bin/python -m unittest discover -s tests -v
+```
+
 ## Application features
 
 | Area | Capability | Evidence/status |
 | --- | --- | --- |
-| Connection | Discover `Lumo*`, connect, initialize plugin/active communication, perform one refresh/`GET_LIVE` request, restore original flags on disconnect | Hardware-verified transport; app-level smoke test pending device advertising |
+| Connection | Discover `Lumo*`, connect, initialize plugin/active communication, perform one refresh/`GET_LIVE` request, restore original flags on disconnect | Hardware-verified transport; app connection confirmed on macOS |
 | Device | Manufacturer, firmware revision/capabilities, native voltage/charge/temperature | Hardware-verified |
-| Coaching | Read, enable, disable, and verify by read-back | Hardware-verified, including reconnect persistence |
-| Feedback delay | Read current delay; set one of 3, 5, 10, 15, 30, 45, 60, or 120 seconds with read-back | Read verified; write recovered from APK, pending live app verification |
+| Coaching | Read, enable, disable, and verify by read-back | Hardware-verified, including reconnect persistence; off and on confirmed from the app on macOS |
+| Feedback delay | Read current delay; set one of 3, 5, 10, 15, 30, 45, 60, or 120 seconds with read-back | Write confirmed from the app on macOS; persistence and alert timing not tested |
 | Feedback session | Read total/remaining/good-posture time; start or stop with confirmation | Read verified; start/stop recovered from APK, not yet live-tested |
-| Vibration | Request the APK's `BUZZ` test | Recovered from APK, not yet physically confirmed |
+| Vibration | Request the APK's `BUZZ` test | Physically confirmed from the app on macOS |
 | Monitoring | Poll `GET_LIVE`, display JSON events, activity, angle, steps, and posture | Off by default; Stop cancels polling and disables the sensor active-stream flag |
 | Step gauges | Progress bars for daily `STEPS` and `STEPSH` (hour-boundary baseline) | Locally persisted across same-day reconnects/app restarts |
 | Steps goal | Validate and Apply a local goal (minimum 100, default 10,000) used by both gauges | Local-only; no device BLE goal command exists in the APK |

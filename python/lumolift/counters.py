@@ -7,6 +7,16 @@ from datetime import date
 import json
 import os
 from pathlib import Path
+import sys
+
+
+def default_counter_path() -> Path:
+    """Return the per-user location of the step-counter file."""
+
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "LumoLift" / "counters.json"
+    app_data = Path(os.environ.get("LOCALAPPDATA", str(Path.home())))
+    return app_data / "LumoLiftRevive" / "counters.json"
 
 
 @dataclass
@@ -27,10 +37,7 @@ class CounterStore:
     """
 
     def __init__(self, path: Path | None = None) -> None:
-        if path is None:
-            app_data = Path(os.environ.get("LOCALAPPDATA", str(Path.home())))
-            path = app_data / "LumoLiftRevive" / "counters.json"
-        self.path = path
+        self.path = default_counter_path() if path is None else path
         self._state = self._load()
 
     def snapshot(self) -> CounterState:

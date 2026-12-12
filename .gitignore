@@ -52,3 +52,6 @@ android/**/build/
 .tools/android/**/build/
 *.apk
 *.aab
+
+# Personal app icon for local macOS builds
+packaging/macos/original-icon.*
