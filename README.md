@@ -124,7 +124,7 @@ vibrates too often.
 - Coaching control is verified: `CHTOG` changed from `1` to `0`, survived a
   reconnect, was restored to `1`, and survived a second reconnect.
 - A minimalist Python/Tkinter configuration and monitoring app is available via
-  `run_lumolift.ps1`. Its BLE client, transport, codecs, and posture classifier
+  `python/run.ps1` (Windows) or `python/run.sh` (macOS). Its BLE client, transport, codecs, and posture classifier
   are reusable without the UI; see `APP.md`.
 - The app displays daily `STEPS` and `STEPSH` gauges. The steps goal is a local
   gauge target only: APK analysis found no device-side goal command.
@@ -202,7 +202,8 @@ python/         Windows diagnostic client and packet codecs
 android/        Mobile implementation, after the protocol is proven
 tests/          Sanitized packet fixtures and regression tests
 evidence/       Device maps and selected sanitized captures
-run_lumolift.ps1 Windows launcher for the Python application
+python/run.ps1  Windows launcher for the Python application
+python/run.sh   macOS launcher for the Python application
 pyproject.toml   Installable Python package metadata
 ```
 

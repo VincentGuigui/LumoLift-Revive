@@ -5,7 +5,7 @@
 On the current Windows/Codex host, put the Lumo Lift into pairing mode and run:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\run_lumolift.ps1
+powershell -ExecutionPolicy Bypass -File .\python\run.ps1
 ```
 
 For a portable Python installation:
