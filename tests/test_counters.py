@@ -17,7 +17,7 @@ class CounterStoreTests(unittest.TestCase):
     def test_restores_state_after_reopening(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "counters.json"
-            CounterStore(path).update_stepsh(17, "2026-09-14")
+            CounterStore(path).update_stepsh(17)
             reopened = CounterStore(path)
             self.assertEqual(reopened.snapshot().stepsh_displayed, 17)
 
