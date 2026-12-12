@@ -365,7 +365,7 @@ vibrations were not recorded.
   `STARTUP_RSP` reply that the original app sends.
 - Source check (decompiled APK, `LKSensor.handleJson`): on `STARTUP` the original
   app sends `STARTUP_RSP` with no arguments and does nothing else in that branch.
-  Sending it from this project is untested and not on the write allowlist.
+  The Python app now sends the same reply; not yet verified on hardware.
 
 ## Standalone posture alert (2026-12-12)
 
@@ -386,6 +386,7 @@ Only these operations are currently allowlisted:
 | `ALERTLEN:<seconds>` | User-initiated only; value must be one of `3, 5, 10, 15, 30, 45, 60, 120` and must be reconciled with `AL_LEN_GET`. Write verified on hardware (2026-12-12); persistence and alert timing not tested. |
 | `BSE_START` / `BSE_END` | User-initiated only and confirmation required; reconcile with `BSE_GET`. APK-supported; live start/stop verification pending. |
 | `BUZZ` | User-initiated test only. Vibration verified on hardware (2026-12-12). |
+| `STARTUP_RSP` | Sent automatically, only in reply to a `STARTUP` event while connected. No arguments. Approved by the owner; hardware verification pending. |
 | `USER_HEIGHT_CM`, `USER_WEIGHT_KG`, `USER_GENDER`, `USER_AGE` | Explicit Profile-tab confirmation only; values are range-validated and sent directly to the sensor. No confirmed read-back exists. |
 | `OWN` | Explicit User-profile-tab confirmation only; sends the owner with an empty second argument and verifies with `OWNER_GET`. |
 

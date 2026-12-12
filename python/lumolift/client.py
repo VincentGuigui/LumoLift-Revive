@@ -83,6 +83,9 @@ class LumoLiftClient:
         self._monitoring_enabled = False
         self._session_active = False
         self._active_session_depth = 0
+        self._session_lock = asyncio.Lock()
+        self._session_owned = False
+        self._startup_reply_task: asyncio.Task | None = None
         self._event_handlers: list[Callable[[LumoEvent], None]] = []
         self._packet_stream = PacketStreamDecoder()
 
@@ -147,10 +150,11 @@ class LumoLiftClient:
             await self.request_live_data()
             return snapshot
         except Exception:
+            original_communication = await self._stop_startup_replies()
             try:
-                if self._original_communication is not None and client.is_connected:
+                if original_communication is not None and client.is_connected:
                     try:
-                        await self._set_communication_flags(self._original_communication)
+                        await self._set_communication_flags(original_communication)
                     except Exception:
                         pass
             finally:
@@ -170,7 +174,7 @@ class LumoLiftClient:
         await self.stop_monitoring()
         client = self._client
         transport = self._transport
-        original_communication = self._original_communication
+        original_communication = await self._stop_startup_replies()
         try:
             if transport is not None and client is not None and client.is_connected:
                 try:
@@ -252,24 +256,26 @@ class LumoLiftClient:
 
     @asynccontextmanager
     async def _active_session(self):
-        """Enable active communication for an operation, then idle afterward."""
+        """Enable active communication for an operation, then idle afterward.
 
-        activate = self._active_session_depth == 0 and not self._session_active
-        if activate:
-            await self._set_communication_flags(0x06)
-        self._active_session_depth += 1
+        Operations may overlap, so only the last one to finish restores idle.
+        """
+
+        async with self._session_lock:
+            if self._active_session_depth == 0 and not self._session_active:
+                await self._set_communication_flags(0x06)
+                self._session_owned = True
+            self._active_session_depth += 1
         try:
             yield
         finally:
-            self._active_session_depth -= 1
-            if (
-                activate
-                and self._active_session_depth == 0
-                and not self._monitoring_enabled
-                and self.is_connected
-            ):
-                # Keep plugin available, but tell the sensor that the app is idle.
-                await self._set_communication_flags(0x02)
+            async with self._session_lock:
+                self._active_session_depth -= 1
+                if self._active_session_depth == 0 and self._session_owned:
+                    self._session_owned = False
+                    if not self._monitoring_enabled and self.is_connected:
+                        # Keep plugin available, but tell the sensor the app is idle.
+                        await self._set_communication_flags(0x02)
 
     async def get_communication_flags(self) -> int:
         payload = await self._query_property(6)
@@ -450,6 +456,8 @@ class LumoLiftClient:
                     message = decode_json_payload(payload)
                     kind = str(message.get("type", "json"))
                     self._emit_event(LumoEvent(packet_type, kind, message, raw.hex()))
+                    if kind == "STARTUP":
+                        self._schedule_startup_reply()
                 else:
                     self._emit_event(
                         LumoEvent(
@@ -463,6 +471,38 @@ class LumoLiftClient:
             self._emit_event(
                 LumoEvent(-1, "decode_error", {"error": str(error)}, packet.hex())
             )
+
+    def _schedule_startup_reply(self) -> None:
+        """Answer STARTUP as the original app does, one reply at a time."""
+
+        # The original flags are only known while a connection is set up.
+        if self._original_communication is None or not self.is_connected:
+            return
+        if self._startup_reply_task and not self._startup_reply_task.done():
+            return
+        self._startup_reply_task = asyncio.get_running_loop().create_task(
+            self._reply_to_startup()
+        )
+
+    async def _reply_to_startup(self) -> None:
+        try:
+            await self._set_json("STARTUP_RSP")
+        except Exception as error:
+            self._emit_event(
+                LumoEvent(-1, "startup_reply_error", {"error": str(error)}, "")
+            )
+        else:
+            self._emit_event(LumoEvent(-1, "STARTUP_RSP", {"sent": True}, ""))
+
+    async def _stop_startup_replies(self) -> int | None:
+        """Block new replies, wait for a pending one, return the original flags."""
+
+        original_communication = self._original_communication
+        self._original_communication = None
+        if self._startup_reply_task is not None:
+            await self._startup_reply_task
+            self._startup_reply_task = None
+        return original_communication
 
     def _emit_event(self, event: LumoEvent) -> None:
         for handler in tuple(self._event_handlers):
