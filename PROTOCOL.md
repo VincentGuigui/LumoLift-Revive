@@ -359,8 +359,10 @@ vibrations were not recorded.
 - `ALERTLEN`: the feedback delay was changed. The app accepts a change only when
   the `AL_LEN_GET` read-back matches. Persistence across reconnect and the effect
   on alert timing were not tested.
-- Events: the log showed a `STARTUP` event every 5 seconds, the same period as
-  the app's monitoring poll. The cause has not been investigated.
+- Events: after connecting, with monitoring off, the sensor sent `STARTUP` every
+  5 seconds (six events observed). It is therefore not caused by the monitoring
+  poll. The likely cause, not yet confirmed, is that no app here sends the
+  `STARTUP_RSP` reply that the original app sends.
 
 ## Standalone posture alert (2026-12-12)
 
