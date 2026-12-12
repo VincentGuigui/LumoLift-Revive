@@ -33,6 +33,35 @@ This index tracks the project-authored Markdown files. Third-party documentation
 inside downloaded tools and private generated APK output is not part of the
 project documentation set.
 
+## Sensor button and charging
+
+From the [Lumo Lift user guide](https://workriteergo.com/documentation/instructions/Lumo_Lift_User_Guide.pdf)
+(a reseller's copy). These steps are for the original app and have not been
+verified with this project.
+
+**Do not hold the button for 15 seconds or more while the sensor is on the
+charger.** That is a hard reset, which erases the data stored on the sensor.
+
+To get the sensor ready to connect:
+
+1. Take it off the charger.
+2. Press and hold the button until a green light appears (up to 10 seconds),
+   then release.
+3. Select **Scan & connect** in the app.
+
+If the scan finds nothing, wake the sensor again and press the button once. The
+guide says this starts linking, shown by a purple flash and a vibration.
+
+| Button action | Result |
+| --- | --- |
+| 1 short press | Wake |
+| 2 short presses | Align (set the good-posture target) |
+| Hold 3–5 seconds | Toggle coaching vibrations: 1 buzz is on, 2 buzzes is off |
+| Hold 15 seconds or more on the charger | **Hard reset — do not use** |
+
+While charging the light is orange, and green when charging is complete. A full
+charge takes about 3 hours.
+
 ## Current context
 
 - The hardware and supplied APK are now identified as **Lumo Lift**. The APK is
