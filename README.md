@@ -170,7 +170,7 @@ hardware tests confirm them.
 | G1 — Identity and discovery | **Complete:** hardware/app identity, transport, and discovery results are documented. |
 | G2 — Protocol foothold | **Complete:** bulk transport and the read-only version-property request are hardware-verified. |
 | G3 — Independent control | **Complete:** coaching was changed, read back, persisted across reconnect, and restored. |
-| G4 — Operating model | Offline alerts, persistence, and calibration lifecycle are tested. |
+| G4 — Operating model | **Partly complete:** an offline alert was observed; persistence and calibration lifecycle are untested. |
 | G5 — Android MVP | **Build complete; physical validation pending:** debug APK, unit tests, and lint pass. |
 
 ## Safety and scope

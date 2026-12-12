@@ -362,6 +362,13 @@ vibrations were not recorded.
 - Events: the log showed a `STARTUP` event every 5 seconds, the same period as
   the app's monitoring poll. The cause has not been investigated.
 
+## Standalone posture alert (2026-12-12)
+
+Owner's observation: with no app connected, the sensor vibrated after about 30
+seconds of slouching. The feedback delay configured at the time was not
+recorded, so this does not show how the delay affects alert timing. Persistence
+after a power cycle and the calibration lifecycle remain untested.
+
 ## Hardware write allowlist
 
 Only these operations are currently allowlisted:
