@@ -20,6 +20,7 @@ files = COLLECT(exe, analysis.binaries, analysis.datas, name="Lumo Lift")
 app = BUNDLE(
     files,
     name="Lumo Lift.app",
+    icon=str(here / "LumoLift.icns"),
     bundle_identifier="com.lumolift.revive",
     version="0.1.0",
     info_plist={
