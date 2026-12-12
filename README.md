@@ -82,6 +82,34 @@ guide says this starts linking, shown by a purple flash and a vibration.
 While charging the light is orange, and green when charging is complete. A full
 charge takes about 3 hours.
 
+## Use the sensor without a computer
+
+The sensor can give posture alerts on its own. In the app this is **Coaching
+vibrations**; **Start monitoring** is different and only shows live readings while
+the app is connected.
+
+The button actions below are from the user guide.
+
+**Turn on posture alerts**
+
+1. If the app is connected, select **Disconnect** or close it.
+2. Press and hold the sensor button for 3–5 seconds, then release.
+3. Count the vibrations: 1 means alerts are on, 2 means they are off. If you get
+   2, hold the button again.
+
+**Set your good posture**
+
+1. Clip the sensor on the way you normally wear it.
+2. Sit or stand upright in the posture you want to keep.
+3. Press the button twice quickly.
+
+Set the posture again if the sensor vibrates while you are sitting well. In one
+test, the sensor vibrated after about 30 seconds of slouching with no app
+connected.
+
+**Never hold the button for 15 seconds or more while the sensor is on the
+charger.** That is a hard reset, which erases the data stored on the sensor.
+
 ## Posture and monitoring settings
 
 Keep the app's default display thresholds, **forward below 85** and **back above
