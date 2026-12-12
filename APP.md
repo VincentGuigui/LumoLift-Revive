@@ -55,6 +55,9 @@ terminal. Allow Bluetooth when macOS asks; the permission belongs to Lumo Lift,
 not to your terminal. If it was denied, enable it under **System Settings →
 Privacy & Security → Bluetooth**.
 
+To use your own icon, save a square image as
+`packaging/macos/original-icon.png` before building. Git ignores it.
+
 The app is built for the processor of the Mac that builds it. It is not signed
 with an Apple developer certificate or notarized, so other Macs may block it.
 Build it again after changing the code.

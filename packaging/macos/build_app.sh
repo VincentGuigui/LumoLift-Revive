@@ -19,6 +19,13 @@ if ! "$venv_python" -c 'import PyInstaller' >/dev/null 2>&1; then
     "$venv_python" -m pip install 'pyinstaller>=6,<7'
 fi
 
+# A personal icon, ignored by git, replaces the project icon in local builds.
+here="$project_root/packaging/macos"
+rm -f "$here/original-icon.icns"
+if [ -f "$here/original-icon.png" ]; then
+    "$venv_python" "$here/make_icon.py" "$here/original-icon.png" "$here/original-icon.icns"
+fi
+
 "$venv_python" -m PyInstaller --noconfirm --clean \
     --distpath "$project_root/dist" \
     --workpath "$project_root/build" \

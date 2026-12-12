@@ -3,6 +3,9 @@ from pathlib import Path
 
 here = Path(SPECPATH)
 project_root = here.parent.parent
+icon = here / "original-icon.icns"
+if not icon.exists():
+    icon = here / "LumoLift.icns"
 
 analysis = Analysis(
     [str(here / "app_entry.py")],
@@ -20,7 +23,7 @@ files = COLLECT(exe, analysis.binaries, analysis.datas, name="Lumo Lift")
 app = BUNDLE(
     files,
     name="Lumo Lift.app",
-    icon=str(here / "LumoLift.icns"),
+    icon=str(icon),
     bundle_identifier="com.lumolift.revive",
     version="0.1.0",
     info_plist={

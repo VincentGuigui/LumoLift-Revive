@@ -1,7 +1,12 @@
-"""Draw the app icon and write LumoLift.icns next to this script (macOS only)."""
+"""Make the app icon (macOS only).
+
+With no arguments, draw the project's icon and write LumoLift.icns next to this
+script. With "SOURCE.png OUTPUT.icns", convert that image instead.
+"""
 
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 from AppKit import (
@@ -65,12 +70,9 @@ def draw(path: Path) -> None:
     ).writeToFile_atomically_(str(path), True)
 
 
-def main() -> None:
-    here = Path(__file__).resolve().parent
+def write_icns(master: Path, output: Path) -> None:
     with tempfile.TemporaryDirectory() as directory:
-        master = Path(directory) / "master.png"
-        draw(master)
-        iconset = Path(directory) / "LumoLift.iconset"
+        iconset = Path(directory) / "icon.iconset"
         iconset.mkdir()
         for points in (16, 32, 128, 256, 512):
             for scale, suffix in ((1, ""), (2, "@2x")):
@@ -82,9 +84,18 @@ def main() -> None:
                     stdout=subprocess.DEVNULL,
                 )
         subprocess.run(
-            ["iconutil", "-c", "icns", str(iconset), "-o", str(here / "LumoLift.icns")],
-            check=True,
+            ["iconutil", "-c", "icns", str(iconset), "-o", str(output)], check=True
         )
+
+
+def main() -> None:
+    if len(sys.argv) == 3:
+        write_icns(Path(sys.argv[1]), Path(sys.argv[2]))
+        return
+    with tempfile.TemporaryDirectory() as directory:
+        master = Path(directory) / "master.png"
+        draw(master)
+        write_icns(master, Path(__file__).resolve().parent / "LumoLift.icns")
 
 
 if __name__ == "__main__":
