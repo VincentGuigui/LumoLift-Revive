@@ -6,6 +6,7 @@ import asyncio
 from concurrent.futures import Future
 from datetime import datetime
 import queue
+import sys
 import threading
 import tkinter as tk
 from tkinter import messagebox, ttk
@@ -617,7 +618,23 @@ class LumoLiftApp:
         self.root.destroy()
 
 
+def _set_macos_app_name(name: str) -> None:
+    """Show this name in the macOS menu bar instead of "Python".
+
+    Must run before Tk builds the menu bar.
+    """
+
+    if sys.platform != "darwin":
+        return
+    try:
+        from Foundation import NSBundle  # installed with bleak on macOS
+    except ImportError:
+        return
+    NSBundle.mainBundle().infoDictionary()["CFBundleName"] = name
+
+
 def main() -> None:
+    _set_macos_app_name("Lumo Lift")
     root = tk.Tk()
     LumoLiftApp(root)
     root.mainloop()
