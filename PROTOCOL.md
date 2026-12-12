@@ -363,6 +363,9 @@ vibrations were not recorded.
   5 seconds (six events observed). It is therefore not caused by the monitoring
   poll. The likely cause, not yet confirmed, is that no app here sends the
   `STARTUP_RSP` reply that the original app sends.
+- Source check (decompiled APK, `LKSensor.handleJson`): on `STARTUP` the original
+  app sends `STARTUP_RSP` with no arguments and does nothing else in that branch.
+  Sending it from this project is untested and not on the write allowlist.
 
 ## Standalone posture alert (2026-12-12)
 
