@@ -42,6 +42,23 @@ fails, use one of these:
 - Or install Python from [python.org](https://www.python.org/downloads/), which
   includes tkinter. Remove `.venv` afterwards so it is created again.
 
+### Build a standalone app
+
+After running `python/run.sh` once, build `Lumo Lift.app`:
+
+```bash
+packaging/macos/build_app.sh
+```
+
+The result is `dist/Lumo Lift.app`. Drag it to Applications to open it without a
+terminal. Allow Bluetooth when macOS asks; the permission belongs to Lumo Lift,
+not to your terminal. If it was denied, enable it under **System Settings →
+Privacy & Security → Bluetooth**.
+
+The app is built for the processor of the Mac that builds it. It is not signed
+with an Apple developer certificate or notarized, so other Macs may block it.
+Build it again after changing the code.
+
 ### Bluetooth permission
 
 macOS grants Bluetooth access to the terminal app that starts Python. Allow the
