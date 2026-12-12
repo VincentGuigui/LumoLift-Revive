@@ -33,6 +33,26 @@ This index tracks the project-authored Markdown files. Third-party documentation
 inside downloaded tools and private generated APK output is not part of the
 project documentation set.
 
+## Run on macOS
+
+You need Python 3.10 or newer with tkinter, and Bluetooth turned on. From the
+repository root:
+
+```bash
+python/run.sh
+```
+
+The first run creates `.venv` and installs the app. Then:
+
+1. Wake the sensor (see [below](#sensor-button-and-charging)). Do not pair it in
+   macOS Bluetooth settings.
+2. Allow your terminal app to use Bluetooth if macOS asks.
+3. Select **Scan & connect**.
+4. Select **Disconnect** before closing the app.
+
+If tkinter is missing or the scan finds nothing, see the
+[macOS section of APP.md](APP.md#macos).
+
 ## Sensor button and charging
 
 From the [Lumo Lift user guide](https://workriteergo.com/documentation/instructions/Lumo_Lift_User_Guide.pdf)
